@@ -1,0 +1,40 @@
+   ###########Conditional installtion###########################
+---
+- hosts: all
+  become: yes
+
+  tasks:
+  - name: Install Apache on Ubuntu
+    apt: name=apache2 state=present
+    when: ansible_os_family == "Debian"
+    ignore_errors: True
+
+  - name: Install httpd on Red Hat
+    yum: name=httpd state=present
+    when: ansible_os_family == "RedHat"
+    ignore_errors: True
+
+    ################ Create multiple directories ######################
+    ---
+- hosts: webservers
+  become: true
+  tasks:
+  - name: Create multiple directories
+    file: path={{item}} state=directory
+    with_items:
+    - '/home/vn1'
+    - '/home/vn2'
+    - '/home/vn3'
+    ################# Loop ##########################
+    ---
+- hosts: all
+  become: yes
+  tasks:
+    - name: Update apt cache and make sure Vim, Curl and Unzip are installed
+      apt:
+        name: "{{ item }}"
+        update_cache: yes
+      loop:
+        - vim
+        - curl
+        - unzip
